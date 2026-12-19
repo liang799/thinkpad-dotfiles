@@ -16,3 +16,6 @@ export VISUAL=/usr/bin/nvim
 # >>> Codex installer >>>
 export PATH="/home/user/.local/bin:$PATH"
 # <<< Codex installer <<<
+
+
+alias copy='xclip -selection clipboard'
