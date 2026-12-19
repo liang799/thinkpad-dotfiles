@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+import os, sys, subprocess, shutil
+from pathlib import Path
+
+def brightness(delta):
+    base = Path('/sys/class/backlight/intel_backlight')
+    maximum = int((base/'max_brightness').read_text())
+    current = int((base/'brightness').read_text())
+    target = min(maximum, max(round(maximum*.02), current + round(maximum*delta/100)))
+    if shutil.which('brightnessctl'):
+        subprocess.run(['brightnessctl','-q','-d',base.name,'set',str(target)],check=True)
+    else:
+        session = os.environ.get('XDG_SESSION_ID','')
+        path = '/org/freedesktop/login1/session/' + ('_'+format(ord(session[0]),'x')+session[1:] if session.isdigit() else 'auto')
+        subprocess.run(['busctl','--system','call','org.freedesktop.login1',path,
+                        'org.freedesktop.login1.Session','SetBrightness','ssu',
+                        'backlight',base.name,str(target)],check=True)
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'power':
+        current = subprocess.check_output(['powerprofilesctl','get'],text=True).strip()
+        subprocess.run(['powerprofilesctl','set','balanced' if current=='power-saver' else 'power-saver'],check=True)
+    else:
+        brightness(int(sys.argv[1]))

@@ -1,0 +1,24 @@
+@theme "default"
+* { font: "Rubik 13"; background-color: transparent; text-color: #{{ onSurface.hex }}; }
+window {
+    width: 360px;
+    padding: 20px;
+    border-radius: 22px;
+    border: 1px;
+    border-color: #{{ outlineVariant.hex }};
+    background-color: #{{ surface.hex }};
+}
+mainbox { spacing: 14px; children: [ inputbar, listview ]; }
+inputbar { children: [ prompt ]; padding: 5px 9px; }
+prompt { text-color: #{{ primary.hex }}; font: "Rubik Medium 16"; }
+listview { lines: 2; spacing: 6px; border: 0; scrollbar: false; }
+element { border-radius: 14px; padding: 12px; children: [ element-text ]; }
+element normal.normal, element alternate.normal {
+    background-color: #{{ surfaceContainer.hex }};
+    text-color: #{{ onSurface.hex }};
+}
+element selected.normal {
+    background-color: #{{ primary.hex }};
+    text-color: #{{ onPrimary.hex }};
+}
+element-text { text-color: inherit; horizontal-align: 0.5; }

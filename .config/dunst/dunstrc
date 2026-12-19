@@ -1,0 +1,34 @@
+[global]
+    origin = top-right
+    offset = (18, 48)
+    width = 410
+    padding = 16
+    horizontal_padding = 18
+    frame_width = 2
+    corner_radius = 7
+    font = Monospace 11
+    format = "<b>%s</b>\n%b"
+    history_length = 60
+    progress_bar = true
+    progress_bar_height = 8
+    progress_bar_frame_width = 0
+    highlight = "#88c0d0"
+[urgency_low]
+    background = "#2e3440"
+    foreground = "#d8dee9"
+    frame_color = "#434c5e"
+    timeout = 3
+[urgency_normal]
+    background = "#2e3440"
+    foreground = "#eceff4"
+    frame_color = "#88c0d0"
+    timeout = 6
+[urgency_critical]
+    background = "#2e3440"
+    foreground = "#eceff4"
+    frame_color = "#bf616a"
+    timeout = 0
+[volume]
+    appname = "Genome Volume"
+    history_ignore = true
+    format = "<b>%s</b>"

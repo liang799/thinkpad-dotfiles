@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -eu
+[[ -n $HYPRLAND_INSTANCE_SIGNATURE && -n $WAYLAND_DISPLAY ]] || exit 1
+case "$1" in
+    start)
+        dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE DISPLAY || :
+        # Dunst belongs to the other session. Only stop a lingering service on a Wayland login.
+        if systemctl --user --quiet is-active dunst.service; then systemctl --user stop dunst.service || :; fi
+        exec qs -c caelestia -n
+        ;;
+    restart)
+        # Keep Qt's locale warning out of the JSON parsed by caelestia shell.
+        export LC_ALL=C.UTF-8
+        exec caelestia shell -r -d
+        ;;
+    lock)
+        pgrep -u "$UID" -x hyprlock >/dev/null || exec hyprlock --grace 0 --immediate-render
+        ;;
+    night)
+        if pkill -TERM -u "$UID" -x hyprsunset; then
+            notify-send 'Night light' 'Schedule paused'
+        else
+            notify-send 'Night light' 'Schedule resumed'
+            exec hyprsunset
+        fi
+        ;;
+    logout|reboot|poweroff|suspend)
+        # Rofi and the Quickshell IPC client need a working UTF-8 locale.
+        # SDDM may pass en_US.UTF-8 even when only C.UTF-8 was generated.
+        export LC_ALL=C.UTF-8
+        case "$1" in
+            logout) label='Log out' ;;
+            reboot) label='Restart' ;;
+            poweroff) label='Power off' ;;
+            suspend) label='Sleep' ;;
+        esac
+        if [[ $(timeout 2 qs -c caelestia ipc call drawers isOpen session 2>/dev/null) == 1 ]]; then
+            qs -c caelestia ipc call drawers toggle session || :
+        fi
+        selection=$(printf 'Cancel\n%s\n' "$label" | rofi -dmenu -no-custom -format i -p "$label?" \
+            -theme "$HOME/.config/hypr/confirm.rasi") || exit 0
+        [[ $selection == 1 ]] || exit 0
+        case "$1" in
+            logout) exec hyprctl dispatch 'hl.dsp.exit()' ;;
+            suspend) pgrep -u "$UID" -x hypridle >/dev/null || exit 1
+                     exec systemctl suspend ;;
+            poweroff|reboot) exec systemctl "$1" ;;
+        esac
+        ;;
+    *) exit 2 ;;
+esac

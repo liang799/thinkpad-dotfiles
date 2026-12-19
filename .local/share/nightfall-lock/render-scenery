@@ -1,0 +1,38 @@
+#!/bin/bash
+# Render the installed greeter's scenery once. No Qt process is run while locking.
+set -eu
+cd "$(dirname "$0")"
+src=/usr/share/sddm/themes/nightfall/Main.qml
+out="$PWD/scenery.png"
+tmp=$(mktemp -d "$PWD/.render.XXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+grep -q '^    Canvas {' "$src"
+grep -q '^    Column {' "$src"
+{
+    cat <<'EOF'
+import QtQuick
+Window {
+    width: 2160
+    height: 1350
+    visible: true
+    Rectangle {
+        id: scene
+        anchors.fill: parent
+EOF
+    sed -n '/^    gradient: Gradient {/,/^    }$/p; /^    Canvas {/,/^    }$/p' "$src"
+    cat <<'EOF'
+    }
+    Timer {
+        interval: 350; running: true
+        onTriggered: scene.grabToImage(function(result) {
+            if (!result.saveToFile(Qt.application.arguments[Qt.application.arguments.length-1]))
+                console.error("Nightfall export failed")
+            Qt.quit()
+        })
+    }
+}
+EOF
+} > "$tmp/lock.qml"
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_SCALE_FACTOR=1 QT_FORCE_STDERR_LOGGING=1 timeout 8 qml6 "$tmp/lock.qml" -- "$tmp/scene.png"
+file "$tmp/scene.png" | grep -q 'PNG image data, 2160 x 1350'
+mv "$tmp/scene.png" "$out"

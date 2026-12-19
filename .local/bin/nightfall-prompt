@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+cd "$HOME/.local/share/nightfall-lock/prompt"
+case "${1:-status}" in
+    standard) touch use-standard; echo "Standard XSecureLock prompt selected." ;;
+    nightfall) rm -f use-standard; rmdir first-attempt 2>/dev/null || :; echo "Nightfall prompt selected." ;;
+    status)
+        if [ -f use-standard ]; then echo "Standard XSecureLock prompt"
+        elif [ -f verified ]; then echo "Nightfall prompt. Unlock verified."
+        elif [ -d first-attempt ]; then echo "Initial test pending. Standard prompt on next attempt."
+        else echo "Nightfall prompt. First unlock pending."
+        fi ;;
+    *) echo 'Usage: nightfall-prompt [status|standard|nightfall]' >&2; exit 2 ;;
+esac

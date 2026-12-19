@@ -1,0 +1,14 @@
+
+# Qtile locker for SDDM
+if [ -x /usr/bin/xss-lock ] && ! pgrep -u "$(id -u)" -x xss-lock >/dev/null; then
+    "$HOME/.local/share/nightfall-lock/start" >"$HOME/.xss-lock.log" 2>&1 &
+fi
+
+if command -v picom >/dev/null && ! pgrep -u "$(id -u)" -x picom >/dev/null; then
+    picom --config "$HOME/.local/share/genome/picom.conf" -b
+fi
+
+# Night light for the SDDM X11 session
+if command -v gammastep >/dev/null && [ -n "$DISPLAY" ]; then
+    "$HOME/.local/bin/night-light" start &
+fi

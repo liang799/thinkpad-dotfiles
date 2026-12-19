@@ -1,0 +1,14 @@
+#!/bin/sh
+# xss-lock passes its suspend-delay descriptor through this exec.
+export XSECURELOCK_AUTH=auth_x11
+export XSECURELOCK_AUTHPROTO=authproto_pam
+export XSECURELOCK_BACKGROUND_COLOR='#0a1428'
+export XSECURELOCK_AUTH_BACKGROUND_COLOR='#101c32'
+export XSECURELOCK_AUTH_FOREGROUND_COLOR='#eef3ff'
+export XSECURELOCK_AUTH_WARNING_COLOR='#ffdbaf'
+export XSECURELOCK_FONT='Adwaita Sans:size=16'
+export XSECURELOCK_SHOW_HOSTNAME=0
+export XSECURELOCK_SHOW_USERNAME=1
+export XSECURELOCK_DISCARD_FIRST_KEYPRESS=1
+export XSECURELOCK_SAVER="$HOME/.local/share/nightfall-lock/saver_nightfall"
+exec /usr/bin/xsecurelock "$@"

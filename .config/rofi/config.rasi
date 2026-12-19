@@ -1,0 +1,12 @@
+configuration { show-icons: true; drun-display-format: "{name}"; display-drun: "Apps"; }
+@theme "default"
+* { font: "monospace 12"; background-color: transparent; text-color: #d8dee9; }
+window { width: 580px; padding: 18px; border: 2px; border-color: #434c5e; border-radius: 9px; background-color: #2e3440; }
+mainbox { spacing: 12px; }
+inputbar { padding: 12px; background-color: #242831; border-radius: 5px; children: [ prompt, entry ]; }
+prompt { text-color: #88c0d0; padding: 0 12px 0 0; }
+listview { lines: 8; border: 0; spacing: 5px; scrollbar: false; }
+element { padding: 10px; spacing: 12px; border-radius: 5px; }
+element selected.normal { background-color: #434c5e; text-color: #88c0d0; }
+element-icon { size: 24px; }
+element-text { vertical-align: 0.5; text-color: inherit; }

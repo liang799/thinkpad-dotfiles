@@ -1,0 +1,4 @@
+[Unit]
+Description=Qtile night light
+[Service]
+ExecStart=/usr/bin/gammastep -c %h/.config/gammastep/config.ini

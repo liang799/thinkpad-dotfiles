@@ -1,0 +1,36 @@
+#!/bin/sh
+# Auth module exit 0 is reserved for an authenticated session.
+umask 077
+base="$HOME/.local/share/nightfall-lock/prompt"
+native=/usr/lib/xsecurelock/auth_x11
+export XSECURELOCK_AUTHPROTO=/usr/lib/xsecurelock/authproto_pam
+[ -n "$XSCREENSAVER_WINDOW" ] || exit 1
+[ -p /dev/stdin ] || exec "$native"
+if [ -f "$base/use-standard" ]; then exec "$native"; fi
+
+# Retain a native way back in if the initial QML test times out or crashes.
+trial="$base/first-attempt"
+if [ ! -e "$base/verified" ]; then
+    if ! mkdir "$trial" 2>/dev/null; then
+        "$native"
+        result=$?
+        if [ "$result" -eq 0 ]; then rmdir "$trial" 2>/dev/null || :; fi
+        exit "$result"
+    fi
+fi
+/usr/bin/python -I -B "$base/main.py"
+result=$?
+case "$result" in
+    42)
+        # This code is sent only after successful confirmation from authproto_pam.
+        if [ ! -e "$base/verified" ]; then
+            touch "$base/verified"
+            rmdir "$trial" 2>/dev/null || :
+        fi
+        exit 0 ;;
+    41) exit 1 ;;
+    *)
+        # Esc or renderer failure. Hand the original input pipe to stock XSecureLock.
+        if [ -d "$trial" ]; then rmdir "$trial" 2>/dev/null || :; fi
+        exec "$native" ;;
+esac

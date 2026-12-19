@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/xss-lock ${XDG_SESSION_ID:+--session="$XDG_SESSION_ID"} --transfer-sleep-lock -- "$HOME/.local/bin/qtile-lock"

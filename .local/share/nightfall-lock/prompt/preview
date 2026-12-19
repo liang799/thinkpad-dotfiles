@@ -1,0 +1,13 @@
+#!/usr/bin/python -I
+from pathlib import Path
+import sys
+here=Path(__file__).resolve().parent
+sys.path.insert(0,str(here))
+import view
+import cairocffi as c
+for wh,name in [((1280,800),'preview.png'),((2160,1350),'native.png')]:
+    model=view.Artwork(*wh)
+    out=c.ImageSurface(c.FORMAT_RGB24,*wh)
+    model.paint(out)
+    out.write_to_png(str(here/name))
+    print(wh,model.x,model.y,model.w,model.h)

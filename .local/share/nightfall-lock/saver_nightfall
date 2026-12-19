@@ -1,0 +1,81 @@
+#!/usr/bin/python -I
+"""Draw only in XSecureLock's saver window. No input or auth handling."""
+import os
+import select
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+import xcffib
+import xcffib.xproto as X
+import cairocffi as cairo
+from cairocffi.xcb import XCBSurface
+
+def draw(scene, width, height, now):
+    frame = cairo.ImageSurface(cairo.FORMAT_RGB24, width, height)
+    ctx = cairo.Context(frame)
+    ctx.save()
+    ctx.scale(width / scene.get_width(), height / scene.get_height())
+    ctx.set_source_surface(scene)
+    ctx.get_source().set_extend(cairo.EXTEND_PAD)
+    ctx.paint()
+    ctx.restore()
+    ctx.translate(round(width * .12), round(height * .47))
+    scale = min(width / 1520, height / 940, 1.2)
+    ctx.scale(scale, scale)
+    def line(text, y, size, color, family='Adwaita Sans'):
+        ctx.select_font_face(family)
+        ctx.set_font_size(size)
+        ctx.set_source_rgb(*(n/255 for n in bytes.fromhex(color)))
+        ctx.move_to(0, y)
+        ctx.show_text(text)
+    line('ARCH LINUX   /   QTILE', -63, 13, 'b9d9ff', 'Adwaita Mono')
+    line(now.strftime('%H:%M'), 25, 82, 'ffffff')
+    line(now.strftime('%A, %-d %B'), 66, 21, 'eef3ff')
+    ctx.set_source_rgb(1, .86, .69)
+    ctx.rectangle(0, 103, 35, 2)
+    ctx.fill()
+    line('Press a key to unlock', 142, 17, 'ffdbaf')
+    return frame
+
+def main():
+    scene = cairo.ImageSurface.create_from_png(str(Path(__file__).with_name('scenery.png')))
+    if len(sys.argv) == 3 and sys.argv[1] == '--preview' and not os.getenv('XSCREENSAVER_WINDOW'):
+        draw(scene, 1350, 844, datetime.now()).write_to_png(sys.argv[2])
+        return
+    window = int(os.environ['XSCREENSAVER_WINDOW'], 0)
+    conn = xcffib.connect()
+    attrs = conn.core.GetWindowAttributes(window).reply()
+    visual = next(v for screen in conn.get_setup().roots for depth in screen.allowed_depths
+                  for v in depth.visuals if v.visual_id == attrs.visual)
+    conn.core.ChangeWindowAttributesChecked(window, X.CW.EventMask,
+        [X.EventMask.Exposure | X.EventMask.StructureNotify]).check()
+    dirty = True
+    prev = None
+    while True:
+        event = conn.poll_for_event()
+        while event:
+            if isinstance(event, X.DestroyNotifyEvent):
+                return
+            if isinstance(event, (X.ConfigureNotifyEvent, X.ExposeEvent)):
+                dirty = True
+            event = conn.poll_for_event()
+        now = datetime.now()
+        stamp = (now.date(), now.hour, now.minute)
+        if dirty or stamp != prev:
+            geo = conn.core.GetGeometry(window).reply()
+            surface = XCBSurface(conn, window, visual, geo.width, geo.height)
+            frame = draw(scene, geo.width, geo.height, now)
+            ctx = cairo.Context(surface)
+            ctx.set_source_surface(frame)
+            ctx.paint()
+            surface.flush()
+            surface.finish()
+            del ctx, frame, surface
+            conn.flush()
+            prev, dirty = stamp, False
+        select.select([conn.get_file_descriptor()], [], [], max(.2, 60.05 - time.time() % 60))
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,35 @@
+# Only used for terminals opened from Hyprland.
+[window]
+opacity = 0.95
+dynamic_padding = true
+[window.padding]
+x = 17
+y = 14
+[font]
+size = 12.5
+[font.normal]
+family = "CaskaydiaCove Nerd Font Mono"
+[colors.primary]
+background = "#101718"
+foreground = "#dde8e8"
+[colors.cursor]
+cursor = "#9cd0d4"
+text = "#0a0f0f"
+[colors.normal]
+black = "#303b3c"
+red = "#efa49b"
+green = "#a3cbb4"
+yellow = "#ebd3a8"
+blue = "#a3cbe6"
+magenta = "#cab4d8"
+cyan = "#9cd0d4"
+white = "#dde8e8"
+[colors.bright]
+black = "#839091"
+red = "#ffb4ab"
+green = "#bae8cc"
+yellow = "#f9dfb5"
+blue = "#d0e8ff"
+magenta = "#e3c8ef"
+cyan = "#b8e9ee"
+white = "#f6fafa"

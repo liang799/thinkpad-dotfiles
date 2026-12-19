@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+import sys, subprocess as sp, os, json, datetime, socket, getpass, shutil, time
+from pathlib import Path
+def out(*args):
+    try:return sp.check_output(args,text=True,stderr=sp.DEVNULL,timeout=2).strip()
+    except (OSError,sp.SubprocessError):return ''
+settings=['qtile','cmd-obj','-o','widget','genome','-f','toggle_status','-a']
+mode=sys.argv[1]
+volume=mode not in ('dashboard','history')
+sink='@DEFAULT_AUDIO_SINK@'
+if volume:
+    args=['set-mute',sink,'toggle'] if mode=='mute' else ['set-volume','-l','1.0',sink,mode]
+    sp.run(['wpctl',*args],check=True)
+import gi
+gi.require_version('Gtk','3.0')
+from gi.repository import Gtk as G, Gdk, GLib
+state=Path(os.environ['XDG_RUNTIME_DIR'])/('genome-'+('volume' if volume else mode))
+stamp=str(os.getpid())
+if not volume and state.exists() and time.time()-state.stat().st_mtime<.5:sys.exit()
+state.write_text(stamp)
+css=G.CssProvider()
+css.load_from_data(b"""
+* { font: 16px monospace; color: #d8dee9; }
+window {background:#2e3440; border:2px solid #434c5e;}
+#card,button {background:#242831; border:0; border-radius:5px; padding:10px; box-shadow:none;}
+button:hover {background:#434c5e;}
+#heading {font:bold 19px monospace; color:#88c0d0;}
+#big {font:bold 32px monospace; color:#eceff4;}
+#small {color:#81a1c1;}
+image {color:#88c0d0;}
+trough,progress { min-height:10px; border:0; border-radius:8px; background:#434c5e;}
+progress {background:#88c0d0;}
+#ram progress {background:#ebcb8b;}
+#disk progress {background:#a3be8c;}
+#cpu progress {background:#b48ead;}
+""")
+G.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(),css,800)
+win=G.Window(type=G.WindowType.POPUP)
+win.set_decorated(False)
+mon=Gdk.Display.get_default().get_primary_monitor() or Gdk.Display.get_default().get_monitor(0)
+r=mon.get_geometry()
+def box(parent=None,h=False,space=10,card=False):
+    b=G.Box(orientation=G.Orientation.HORIZONTAL if h else G.Orientation.VERTICAL,spacing=space)
+    if card:b.set_name('card')
+    if parent:parent.pack_start(b,True,True,0)
+    return b
+def label(parent,value,name='normal',length=0):
+    l=G.Label(label=value);l.set_name(name)
+    if length:l.set_max_width_chars(length);l.set_ellipsize(3);l.set_xalign(0)
+    parent.pack_start(l,True,True,0);return l
+def gauge(parent,name='level'):
+    p=G.ProgressBar();p.set_name(name);p.set_valign(G.Align.CENTER);parent.pack_start(p,True,True,0);return p
+def launch(button,cmd):
+    sp.Popen(cmd);G.main_quit()
+def button(parent,title,cmd):
+    b=G.Button(label=title);b.connect('clicked',launch,cmd);parent.pack_start(b,True,True,0)
+def icon(parent,name,size):
+    im=G.Image.new_from_icon_name(name,G.IconSize.DIALOG);im.set_pixel_size(size);parent.pack_start(im,True,True,0);return im
+root=box(h=mode=='dashboard',space=15)
+root.set_border_width(18);win.add(root)
+if volume:
+    result=out('wpctl','get-volume',sink)
+    muted='MUTED' in result
+    icon(root,'audio-volume-muted-symbolic' if muted else 'audio-volume-high-symbolic',64)
+    gauge(root).set_fraction(0 if muted or not result else min(1,float(result.split()[1])))
+    width,height=178,196
+    x,y=(r.width-width)//2,int(r.height*.68)-height//2
+elif mode=='history':
+    header=box(h=True);root.pack_start(header,False,False,0)
+    label(header,'Notification Center','heading')
+    button(header,'×',['true'])
+    scroll=G.ScrolledWindow();scroll.set_policy(G.PolicyType.NEVER,G.PolicyType.AUTOMATIC)
+    root.pack_start(scroll,True,True,0)
+    items=box(space=6);scroll.add(items)
+    data=json.loads(out('dunstctl','history') or '{"data":[]}')
+    count=0
+    for group in data['data']:
+        for item in group:
+            def field(k):return str(item.get(k,{}).get('data',''))
+            row=box(h=True,card=True);items.pack_start(row,False,False,0)
+            icon(row,'dialog-information-symbolic',28)
+            details=box(row,space=3)
+            label(details,field('appname'),'small',38)
+            label(details,field('summary'),length=38)
+            if field('body'):label(details,' '.join(field('body').split()),length=38)
+            count+=1
+    if not count:label(items,'No recent notifications','small')
+    width,height=min(510,r.width//2),int(r.height*.85)
+    x,y=r.width-width,int(r.height*.075)
+else:
+    user=box(root,card=True);icon(user,'avatar-default-symbolic',62)
+    label(user,getpass.getuser(),'heading');label(user,'@'+socket.gethostname(),'small')
+    sound=box(root,card=True);icon(sound,'audio-volume-high-symbolic',40)
+    label(sound,out('wpctl','get-volume',sink) or 'Audio','heading')
+    button(sound,'Sound',settings+['volume'])
+    apps=box(root,card=True)
+    for pair in ((('Web',['firefox']),('Terminal',['alacritty'])),(('Apps',['rofi','-show','drun']),('Network',settings+['network']))):
+        row=box(apps,h=True)
+        for title,cmd in pair:button(row,title,cmd)
+    info=box(root,card=True);label(info,datetime.datetime.now().strftime('%H:%M'),'big')
+    label(info,datetime.date.today().strftime('%A, %d %B'),'heading')
+    label(info,out('powerprofilesctl','get') or 'Arch Linux','small')
+    stats=box(root,card=True)
+    meters=[]
+    for k in ('cpu','ram','disk'):
+        row=box(stats,h=True);label(row,k.upper());meters.append(gauge(row,k))
+    last=None
+    def update():
+        global last
+        t=list(map(int,Path('/proc/stat').read_text().splitlines()[0].split()[1:9]))
+        total,idle=sum(t),sum(t[3:5])
+        if last and total>last[0]:meters[0].set_fraction(1-(idle-last[1])/(total-last[0]))
+        last=total,idle
+        mem={v.split()[0]:int(v.split()[1]) for v in Path('/proc/meminfo').read_text().splitlines()}
+        meters[1].set_fraction(1-mem['MemAvailable:']/mem['MemTotal:'])
+        disk=shutil.disk_usage('/');meters[2].set_fraction(disk.used/disk.total)
+        return True
+    update();GLib.timeout_add(700,update)
+    width,height=int(r.width*.765),int(r.height*.19)
+    x,y=(r.width-width)//2,r.height-height
+win.set_default_size(width,height);win.move(r.x+x,r.y+y);win.show_all()
+def check():
+    if state.read_text()!=stamp:G.main_quit();return False
+    return True
+GLib.timeout_add(80,check)
+GLib.timeout_add(1200 if volume else 20000,G.main_quit)
+if not volume:win.connect('leave-notify-event',lambda w,e:G.main_quit() if e.detail!=Gdk.NotifyType.INFERIOR and not (0<=e.x<width and 0<=e.y<height) else False)
+G.main()

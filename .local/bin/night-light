@@ -1,0 +1,23 @@
+#!/bin/bash
+set -eu
+unit=qtile-night-light.service
+if ! command -v gammastep >/dev/null; then
+    notify-send 'Night light' 'Run bash ~/setup-night-light.sh first.'
+    exit 1
+fi
+if [[ ${1:-toggle} == toggle ]] && systemctl --user is-active --quiet "$unit"; then
+    systemctl --user stop "$unit"
+    notify-send 'Night light' 'Schedule paused'
+else
+    : "${DISPLAY:?Run this from Qtile}"
+    export XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
+    systemctl --user import-environment DISPLAY XAUTHORITY
+    systemctl --user restart "$unit"
+    sleep 1
+    if ! systemctl --user is-active --quiet "$unit"; then
+        notify-send 'Night light' 'Could not start Gammastep.'
+        journalctl --user -u "$unit" -n 10 --no-pager
+        exit 1
+    fi
+    if [[ ${1:-toggle} == toggle ]]; then notify-send 'Night light' 'Automatic schedule resumed'; fi
+fi

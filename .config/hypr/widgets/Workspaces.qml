@@ -1,0 +1,1 @@
+../../quickshell/caelestia/modules/bar/components/workspaces/Workspaces.qml
