@@ -22,7 +22,10 @@ StyledWindow {
 
     readonly property ScreenState screenState: ShellState.forScreen(screen)
 
-    readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
+    // The laptop screen can return before Hyprland replaces the fallback monitor.
+    // Track the live monitor list as well as the connector, as in Workspaces.qml.
+    readonly property string outputName: screen?.name ?? ""
+    readonly property HyprlandMonitor monitor: outputName ? Hypr.monitors.values.find(m => m?.name === outputName) ?? null : null
     readonly property HyprlandWorkspace specialWs: Hypr.specialWorkspaceFor(monitor)
     readonly property bool hasFullscreenOnNormalWs: Hypr.hasFullscreenWindowOnWs(monitor?.activeWorkspace)
     readonly property bool hasFullscreen: Hypr.hasFullscreenWindow(monitor)
