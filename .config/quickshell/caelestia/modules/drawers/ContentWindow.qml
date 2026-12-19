@@ -43,7 +43,10 @@ StyledWindow {
         if (focusGrab.active || panels.popouts.isDetached)
             return 0;
 
-        if (specialWs || monitor?.activeWorkspace?.toplevels.values.length > 0)
+        // Only extend the gesture area over a confirmed empty desktop. During
+        // hotplug, missing workspace data must leave application controls clickable.
+        const workspace = monitor?.activeWorkspace;
+        if (specialWs || !workspace || workspace.toplevels.values.length > 0 || workspace.lastIpcObject?.windows !== 0)
             return 0;
 
         const thresholds = [];
