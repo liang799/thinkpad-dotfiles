@@ -16,3 +16,11 @@ vim.opt.laststatus = 2
 vim.opt.termguicolors = true
 vim.g.lightline = { colorscheme = "catppuccin_frappe" }
 vim.cmd.colorscheme("catppuccin_frappe")
+
+-- Blinking block in Normal, blinking bar in Insert, steady underline in Replace.
+vim.opt.guicursor = {
+  "n-v-ve-o-c-sm:block-blinkwait500-blinkon500-blinkoff500",
+  "i-ci:ver25-blinkwait500-blinkon500-blinkoff500",
+  "r-cr:hor20-blinkon0",
+  "t:block-blinkon500-blinkoff500-TermCursor",
+}
