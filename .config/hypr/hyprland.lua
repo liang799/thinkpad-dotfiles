@@ -34,7 +34,8 @@ run("SUPER + SHIFT + D", "rofi -show drun -terminal " .. terminal, "Rofi app lau
 run("Print", "caelestia screenshot", "Take screenshot")
 run("SUPER + SHIFT + S", "caelestia screenshot -r -f", "Capture a region")
 
--- Caelestia drawers
+-- Caelestia
+bind("SUPER + C", hl.dsp.global("caelestia:clock"), "Show current time")
 bind("SUPER + D", hl.dsp.global("caelestia:launcher"), "App launcher")
 bind("SUPER + space", hl.dsp.global("caelestia:launcher"), "App launcher")
 bind("SUPER + SUPER_L", hl.dsp.global("caelestia:launcher"), "Tap Super for apps", { release = true })

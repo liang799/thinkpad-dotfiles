@@ -15,6 +15,7 @@ Hyprland handles keys, windows and screens. Caelestia draws the bar, launcher an
 | Fonts, desktop clock or outer border | Same file → `appearance.font`, `background.desktopClock` or `border` |
 | Weather, time format or volume steps | Same file → `services` |
 | Apps launched from Caelestia | Same file → `general.apps`. Update this too when changing the terminal. |
+| Super+C clock popup | [widgets/ClockPopup.qml](widgets/ClockPopup.qml) → `clockScale` and timer `interval` |
 | Login programs or environment variables | [services/startup.lua](services/startup.lua) |
 | Lid, dock and wake handling | [services/displays.lua](services/displays.lua) |
 | Idle timeouts, lock screen or night light | [hypridle.conf](hypridle.conf), [hyprlock.conf](hyprlock.conf) or [hyprsunset.conf](hyprsunset.conf) |
@@ -30,6 +31,11 @@ run("SUPER + E", "firefox", "Open browser")
 
 **Show the clock on the bar.** In `bar.entries`, change the `clock` entry’s `enabled` to `true`.
 The desktop clock in the top right has its own switch. Likewise, `bar.workspaces.shown` controls the five visible indicators. The number keys in `hyprland.lua` still reach ten workspaces.
+
+**Check the time.** Super+C shows the time and date for three seconds on the focused screen.
+Press it again to extend the display. The shortcut in `hyprland.lua` calls `caelestia:clock`.
+[ClockPopup.qml](widgets/ClockPopup.qml) reuses Caelestia’s desktop clock, including its font, palette and time format.
+The local [shell.qml](../quickshell/caelestia/shell.qml) loads this widget alongside the packaged shell via the `CaelestiaShell.qml` link.
 
 **Change the widget design.** The files in `widgets/` link to the custom components in `~/.config/quickshell/caelestia/`.
 [ActiveWindow.qml](widgets/ActiveWindow.qml) draws the title and pulsing dot.

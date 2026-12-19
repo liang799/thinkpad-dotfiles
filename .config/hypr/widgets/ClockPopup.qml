@@ -1,0 +1,1 @@
+../../quickshell/caelestia/modules/clock/ClockPopup.qml

@@ -24,11 +24,14 @@ return function(terminal, session)
         },
     })
 
-    hl.permission({
-        binary = "/usr/lib/xdg-desktop-portal-hyprland",
-        type = "screencopy",
-        mode = "allow",
-    })
+    -- Hyprland only reads permission rules when the session starts.
+    for _, binary in ipairs({
+        "/usr/bin/grim",       -- Print
+        "/usr/bin/quickshell", -- Caelestia's region picker (Super+Shift+S)
+        "/usr/lib/xdg-desktop-portal-hyprland",
+    }) do
+        hl.permission({ binary = binary, type = "screencopy", mode = "allow" })
+    end
 
     hl.on("hyprland.start", function()
         hl.exec_cmd("hypridle")
