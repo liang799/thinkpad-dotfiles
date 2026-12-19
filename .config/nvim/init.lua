@@ -10,3 +10,9 @@ vim.pack.add({
   { src = "https://github.com/catppuccin/vim", name = "catppuccin" },
   "https://github.com/psliwka/vim-smoothie",
 })
+
+vim.opt.number = true
+vim.opt.laststatus = 2
+vim.opt.termguicolors = true
+vim.g.lightline = { colorscheme = "catppuccin_frappe" }
+vim.cmd.colorscheme("catppuccin_frappe")
