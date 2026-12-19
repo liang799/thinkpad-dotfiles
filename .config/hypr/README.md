@@ -41,6 +41,8 @@ The local [shell.qml](../quickshell/caelestia/shell.qml) loads this widget along
 [ActiveWindow.qml](widgets/ActiveWindow.qml) draws the title and pulsing dot.
 [Workspace.qml](widgets/Workspace.qml) draws one indicator.
 [Workspaces.qml](widgets/Workspaces.qml) arranges the indicators and tracks monitor changes.
+[ContentWindow.qml](widgets/ContentWindow.qml) follows the current monitor when docking or undocking.
+It expands the edge gesture area only on an empty workspace, so the drawer leaves app controls clickable while displays reconnect.
 
 The [caelestia](caelestia/) folder links to `~/.config/caelestia/`. Its settings UI may reformat JSON on save.
 [cli.json](caelestia/cli.json) controls which other apps Caelestia themes.

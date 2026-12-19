@@ -1,0 +1,1 @@
+../../quickshell/caelestia/modules/drawers/ContentWindow.qml
