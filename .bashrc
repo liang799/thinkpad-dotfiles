@@ -19,3 +19,4 @@ export PATH="/home/user/.local/bin:$PATH"
 
 
 alias copy='xclip -selection clipboard'
+alias vim='nvim'
