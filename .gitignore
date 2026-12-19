@@ -19,6 +19,10 @@
 !/.config/gammastep/
 !/.config/hypr/
 !/.config/kitty/
+!/.config/nvim/
+/.config/nvim/*
+!/.config/nvim/init.lua
+!/.config/nvim/nvim-pack-lock.json
 !/.config/pavucontrol.ini
 !/.config/qtile/
 !/.config/quickshell/
